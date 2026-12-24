@@ -1,0 +1,13 @@
+/** Scans pages with axe-core for WCAG 2.2 AA problems. Start the site first, then: node tests/e2e/a11y.mjs */
+import fs from "node:fs";
+import { chromium } from "playwright";
+const BASE = process.env.BASE_URL ?? "http://localhost:3000", axe = fs.readFileSync("node_modules/axe-core/axe.min.js", "utf8");
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }); let found = 0;
+const ctx = await browser.newContext({ reducedMotion: "reduce" }); const page = await ctx.newPage();
+const scan = async (name) => { await page.waitForTimeout(400); await page.evaluate(axe); const { violations } = await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })); for (const v of violations) { found++; console.log(`${name}  ${v.id}: ${v.nodes.length} place(s)\n    ${v.nodes.slice(0, 3).map((n) => `${n.target.join(" ").slice(0, 110)}  ${(n.any[0]?.message ?? "").slice(0, 170)}`).join("\n    ")}`); } };
+for (const w of [390, 1280]) { await page.setViewportSize({ width: w, height: 900 });
+  for (const p of ["/", "/about", "/shop", "/flavours", "/flavours/chocolate", "/flavours/seasonal", "/product/mango-magic", "/offers", "/stores", "/contact", "/faq", "/cart", "/track-order", "/login", "/register", "/wishlist", "/blog", "/blog/two-minute-affogato", "/reviews", "/privacy-policy", "/no-such-page"]) { await page.goto(BASE + p, { waitUntil: "load" }); await scan(`${p}@${w}`); } }
+await page.goto(`${BASE}/shop`); await page.getByRole("button", { name: /Choose a size/ }).first().click(); await page.getByRole("dialog").getByRole("button", { name: "Add to cart" }).click(); await page.getByRole("dialog", { name: "Your cart" }).waitFor(); await scan("cart drawer"); await page.goto(`${BASE}/checkout`); await page.getByRole("button", { name: /Place order|Continue/ }).click(); await scan("checkout with errors");
+await page.goto(`${BASE}/register`); await page.getByLabel("Name").fill("Scan"); await page.getByLabel("Mobile number").fill("9000000001"); await page.getByLabel("Email").first().fill(process.env.OWNER_EMAIL ?? "owner@malik.local"); await page.getByLabel("Password").fill("scan-1234"); await page.getByRole("button", { name: "Create account" }).click(); await page.waitForURL("**/account");
+for (const p of ["/account", "/account/orders", "/account/addresses", "/admin", "/admin/orders", "/admin/products", "/admin/products/new", "/admin/categories", "/admin/inventory", "/admin/promotions", "/admin/customers", "/admin/reviews", "/admin/content", "/admin/analytics", "/admin/settings"]) { await page.goto(BASE + p); await scan(p); }
+console.log(found ? `${found} findings` : "No findings"); await browser.close(); process.exit(found ? 1 : 0);

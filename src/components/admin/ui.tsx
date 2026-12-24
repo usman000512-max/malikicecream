@@ -1,0 +1,10 @@
+import { Badge, type Tone } from "@/components/ui/bits";
+import { paymentLabel, statusLabel } from "@/lib/format";
+export const AdminHead = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="mb-7 flex flex-wrap items-center justify-between gap-4"><h1 className="text-4xl">{title}</h1>{children}</div>;
+export const Panel = ({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) => <section className={`min-w-0 rounded-3xl bg-white p-5 sm:p-7 ${className}`} aria-label={title}>{(title || action) && <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">{title}</h2>{action}</div>}{children}</section>;
+export const Scroll = ({ children, label }: { children: React.ReactNode; label: string }) => <div className="relative -mx-2 overflow-x-auto" tabIndex={0} role="region" aria-label={label}>{children}</div>;
+const S: Record<string, Tone> = { pending_payment: "lilac", placed: "mango", preparing: "mango", ready: "mango", dispatched: "mango", delivered: "good", cancelled: "bad" };
+const P: Record<string, Tone> = { paid: "good", refund_due: "bad", failed: "bad", cod_due: "lilac", pending: "lilac", refunded: "lilac", void: "lilac" };
+export const StatusBadge = ({ status, fulfilment }: { status: string; fulfilment?: string }) => <Badge tone={S[status]}>{statusLabel(status, fulfilment)}</Badge>;
+export const PaymentBadge = ({ status, fulfilment }: { status: string; fulfilment?: string }) => <Badge tone={P[status]}>{paymentLabel(status, fulfilment)}</Badge>;
+export const None = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-soft">{children}</p>;
