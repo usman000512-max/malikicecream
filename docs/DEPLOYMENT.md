@@ -33,7 +33,19 @@ Customers then get a confirmation and an update when the order is ready, on its 
 
 ## 4. Hosting
 
-Any Node.js host works. On Vercel:
+Any Node.js host works.
+
+### Netlify
+
+1. Import the GitHub repository in Netlify.
+2. Keep the build command and publish directory from `netlify.toml`.
+3. Add every variable from `.env.example`. Set `NEXT_PUBLIC_SITE_URL` to the Netlify address with `https://`.
+4. Run `npm run db:push` before the first deploy. The build reads the database to prepare the pages.
+5. Deploy and open the Netlify site root.
+
+The repository uses Netlify's built-in Next.js runtime, so no separate adapter package or plugin is required.
+
+### Vercel
 
 1. Push the project to a private Git repository and import it.
 2. Add every variable from `.env.example`. Set `NEXT_PUBLIC_SITE_URL` to your real address with `https://`.
